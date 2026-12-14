@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "strictHashVerification": true,
+  "requireHmacIntegrity": true,
+  "allowUncPaths": false,
+  "allowRelativePaths": false,
+  "allowBatchScripts": false,
+  "allowShellExecution": false,
+  "defaultTimeoutMs": 30000,
+  "maxOutputBytes": 262144,
+  "debounceMs": 150,
+  "confirmWindowMs": 4000,
+  "blockedDirectoryPatterns": [
+    "\\windows\\temp\\",
+    "\\appdata\\local\\temp\\",
+    "\\downloads\\",
+    "\\inetcache\\",
+    "\\programdata\\chocolatey\\bin\\"
+  ],
+  "allowedInterpreters": {
+    "powershell": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+    "python": "python",
+    "node": "node",
+    "executable": null,
+    "batch": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "preservedEnvKeys": [
+    "SystemRoot",
+    "WINDIR",
+    "ComSpec",
+    "PATHEXT",
+    "PATH",
+    "TEMP",
+    "TMP",
+    "USERPROFILE",
+    "HOMEDRIVE",
+    "HOMEPATH",
+    "APPDATA",
+    "LOCALAPPDATA",
+    "COMPUTERNAME",
+    "USERNAME",
+    "NUMBER_OF_PROCESSORS",
+    "OS"
+  ]
+}

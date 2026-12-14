@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: plugin/package-lock.json
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: gui/requirements.txt
+
+      - name: Install, typecheck, test, build, validate & pack Stream Deck plugin
+        working-directory: plugin
+        run: |
+          npm ci
+          npx tsc --noEmit
+          npm test
+          npm run build
+          npm run validate
+          npm run pack
+
+      - name: Install Python GUI dependencies & run integration tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          python -m pip install -r gui/requirements.txt pytest
+          python -m pytest -v tests/python/test_gui_and_modularity.py
+
+      - name: Upload packaged .streamDeckPlugin installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: com.scriptdeck.runner.streamDeckPlugin
+          path: dist/com.scriptdeck.runner.streamDeckPlugin

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "Name": "ScriptDeck Runner",
+  "Version": "1.0.0.0",
+  "Author": "fettersbk",
+  "Actions": [
+    {
+      "Name": "Run Safe Script",
+      "UUID": "com.scriptdeck.runner.run-script",
+      "Icon": "imgs/actions/runner/icon",
+      "Tooltip": "Run a policy-verified local script or executable via ScriptDeck Studio.",
+      "PropertyInspectorPath": "ui/run-script.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/runner/key",
+          "TitleAlignment": "bottom"
+        }
+      ]
+    }
+  ],
+  "Category": "ScriptDeck Runner",
+  "CategoryIcon": "imgs/plugin/category-icon",
+  "CodePath": "bin/plugin.js",
+  "Description": "Security-hardened script and executable runner synced with ScriptDeck Studio.",
+  "Icon": "imgs/plugin/marketplace",
+  "SDKVersion": 3,
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Nodejs": {
+    "Version": "24"
+  },
+  "UUID": "com.scriptdeck.runner"
+}

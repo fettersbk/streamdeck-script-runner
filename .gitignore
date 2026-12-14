@@ -1,0 +1,14 @@
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+.vitest/
+dist/
+plugin/dist/
+plugin/com.scriptdeck.runner.sdPlugin/logs/
+*.streamDeckPlugin
+*.tmp
+.DS_Store
+
+# Separate local project directory (not part of streamdeck-script-runner)
+tailmic/

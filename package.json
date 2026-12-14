@@ -1,0 +1,22 @@
+{
+  "name": "streamdeck-script-runner",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "homepage": "https://fettersbk.github.io/streamdeck-script-runner/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fettersbk/streamdeck-script-runner.git"
+  },
+  "description": "Modular Elgato Stream Deck SDK plugin and Windows Stream Deck-style GUI for safely executing local scripts",
+  "scripts": {
+    "build:plugin": "npm --prefix plugin run build",
+    "validate:plugin": "npm --prefix plugin run validate",
+    "pack:plugin": "npm --prefix plugin run pack",
+    "test:plugin": "npm --prefix plugin test",
+    "test:gui": "python -m pytest -v tests/python/test_gui_and_modularity.py",
+    "link:plugin": "npm --prefix plugin run link",
+    "unlink:plugin": "npm --prefix plugin run unlink",
+    "gui": "python gui/main.py"
+  }
+}

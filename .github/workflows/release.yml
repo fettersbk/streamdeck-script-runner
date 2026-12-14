@@ -1,0 +1,52 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: plugin/package-lock.json
+
+      - name: Build, validate & pack plugin
+        working-directory: plugin
+        run: |
+          npm ci
+          npm test
+          npm run build
+          npm run validate
+          npm run pack
+
+      - name: Create release zip bundle
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release-bundle | Out-Null
+          Copy-Item -Recurse gui, examples, scripts, config, assets, LICENSE, README.md, SECURITY.md, package.json release-bundle/
+          New-Item -ItemType Directory -Force -Path release-bundle/plugin/dist | Out-Null
+          Copy-Item -Recurse plugin/com.scriptdeck.runner.sdPlugin release-bundle/plugin/
+          Copy-Item plugin/dist/standalone.js release-bundle/plugin/dist/
+          Copy-Item dist/com.scriptdeck.runner.streamDeckPlugin release-bundle/
+          Compress-Archive -Path release-bundle/* -DestinationPath dist/streamdeck-script-runner-windows.zip -Force
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/com.scriptdeck.runner.streamDeckPlugin
+            dist/streamdeck-script-runner-windows.zip

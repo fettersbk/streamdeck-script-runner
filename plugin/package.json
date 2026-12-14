@@ -1,0 +1,33 @@
+{
+  "name": "scriptdeck-runner-plugin",
+  "version": "1.0.0",
+  "description": "Hardened Elgato Stream Deck SDK plugin and security/IPC engine for ScriptDeck Studio",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "rollup -c",
+    "watch": "rollup -c -w --watch.onEnd=\"streamdeck restart com.scriptdeck.runner\"",
+    "validate": "streamdeck validate com.scriptdeck.runner.sdPlugin --no-update-check",
+    "pack": "streamdeck pack com.scriptdeck.runner.sdPlugin --output ../dist --force --no-update-check",
+    "link": "streamdeck link com.scriptdeck.runner.sdPlugin",
+    "unlink": "streamdeck unlink com.scriptdeck.runner",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@elgato/streamdeck": "^3.0.7",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "@elgato/cli": "^1.10.6",
+    "@rollup/plugin-commonjs": "^29.0.3",
+    "@rollup/plugin-node-resolve": "^16.0.3",
+    "@rollup/plugin-terser": "^1.0.0",
+    "@rollup/plugin-typescript": "^12.3.1",
+    "@types/node": "^26.6.11",
+    "@types/ws": "^8.18.2",
+    "rollup": "^4.69.2",
+    "tslib": "^2.8.1",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

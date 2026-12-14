@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stream Deck Safe Script Runner</title>
+  <meta
+    name="description"
+    content="Modular Windows Stream Deck-style GUI and official Elgato Stream Deck SDK v3 plugin for safely running local scripts and executables."
+  />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="nav-brand" href="#top">
+        <img src="assets/logo.png" alt="Logo" />
+        <span>Stream Deck Script Runner</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#preview">Interactive Preview</a>
+        <a href="#security">Security Model</a>
+        <a href="#setup">Friend Setup</a>
+        <a href="#modular">Modularity</a>
+        <a href="https://github.com/fettersbk/streamdeck-script-runner" target="_blank" rel="noopener">GitHub Repo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero">
+      <img class="hero-logo" src="assets/logo.png" alt="Stream Deck Safe Script Runner Logo" />
+      <div class="badge-row">
+        <span class="pill pill-blue">Elgato Stream Deck SDK v3 (Node 24)</span>
+        <span class="pill pill-green">SHA-256 Pinned + HMAC Sealed</span>
+        <span class="pill">Modular PyQt6 Windows GUI</span>
+        <span class="pill">MIT License</span>
+      </div>
+      <h1>Run Local Scripts from Stream Deck Buttons—Safely.</h1>
+      <p class="hero-sub">
+        A Windows desktop GUI styled after the Elgato Stream Deck app, paired with an official
+        <code>@elgato/streamdeck</code> plugin. Approve scripts once, pin their cryptographic hashes,
+        and trigger PowerShell, Python, Node.js, or executables from hardware button presses.
+      </p>
+      <div class="cta-row">
+        <a
+          class="btn btn-primary"
+          href="https://github.com/fettersbk/streamdeck-script-runner/releases/latest"
+          target="_blank"
+          rel="noopener"
+        >
+          Download Latest Release (.streamDeckPlugin)
+        </a>
+        <a
+          class="btn"
+          href="https://github.com/fettersbk/streamdeck-script-runner"
+          target="_blank"
+          rel="noopener"
+        >
+          View Source on GitHub
+        </a>
+        <a class="btn" href="#setup">Setup Guide for Friends</a>
+      </div>
+
+      <div class="clone-box">
+        <code>git clone https://github.com/fettersbk/streamdeck-script-runner.git</code>
+        <button
+          class="copy-btn"
+          type="button"
+          data-copy="git clone https://github.com/fettersbk/streamdeck-script-runner.git"
+        >
+          Copy
+        </button>
+      </div>
+    </section>
+
+    <section id="preview" class="section">
+      <h2 class="section-title">Interactive Deck Preview</h2>
+      <p class="section-desc">
+        Click the Stream Deck keys below to preview how physical presses, double-press confirmations,
+        and SHA-256 tamper blocking behave in the app.
+      </p>
+      <div class="studio-frame">
+        <div class="studio-topbar">
+          <div class="studio-topbar-left">
+            <img src="assets/logo.png" alt="App Logo" />
+            <span style="color: #9ca3af; font-size: 12px;">Device:</span>
+            <span class="pill">Stream Deck MK.2 (5x3)</span>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <span class="pill pill-green">● SDK Connected</span>
+            <span class="pill pill-green">🛡 Strict Hash + HMAC</span>
+          </div>
+        </div>
+
+        <div class="studio-body">
+          <div class="studio-left">
+            <div class="deck-stage">
+              <div class="chassis">
+                <div class="chassis-label">ELGATO  •  STREAM DECK MK.2</div>
+                <div id="demoGrid" class="key-grid"></div>
+              </div>
+            </div>
+
+            <div class="studio-console">
+              <div class="console-hdr">
+                <strong style="color: #ffffff;">Output &amp; Security Decision</strong>
+                <span id="demoStatus">Key (0, 0) • Trusted (SHA-256 pinned)</span>
+              </div>
+              <div id="demoConsole" class="console-box">$ powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File C:\Users\owner\Desktop\StreamDeck\examples\safe_scripts\hello_deck.ps1
+
+[2026-12-14 09:30:12] Hello from ScriptDeck! Triggered by: Stream Deck
+[AUDIT] EXECUTED | trigger=streamdeck-hardware | exit=0 | 84ms</div>
+            </div>
+          </div>
+
+          <aside class="studio-sidebar">
+            <div style="font-weight: 700; font-size: 13px; color: #ffffff; margin-bottom: 8px;">Actions</div>
+            <div class="cat-hdr">▾ Script Runner</div>
+            <div class="act-item"><span class="act-badge" style="background:#2563EB">PS&gt;</span>PowerShell Script</div>
+            <div class="act-item"><span class="act-badge" style="background:#10B981">PY</span>Python Script</div>
+            <div class="act-item"><span class="act-badge" style="background:#22C55E">JS</span>Node.js Script</div>
+            <div class="act-item"><span class="act-badge" style="background:#8B5CF6">EXE</span>Windows Executable</div>
+            <div class="act-item"><span class="act-badge" style="background:#F59E0B">BAT</span>Batch (Policy Guarded)</div>
+            <div class="cat-hdr">▾ System &amp; Utilities</div>
+            <div class="act-item"><span class="act-badge" style="background:#0EA5E9">WEB</span>Open Safe Website</div>
+            <div class="act-item"><span class="act-badge" style="background:#64748B">LBL</span>Section Label Key</div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="security" class="section">
+      <h2 class="section-title">Defense-in-Depth Security Model</h2>
+      <p class="section-desc">
+        Built specifically to mitigate the risks of allowing a hardware button or local IPC socket to launch scripts and binaries.
+      </p>
+      <div class="grid-3">
+        <article class="card">
+          <h3>Zero Shell Execution (<code>shell: false</code>)</h3>
+          <p>
+            Commands never pass through <code>cmd.exe /c</code> or <code>powershell -Command</code>.
+            Arguments are validated as explicit string arrays and PowerShell always invokes <code>-NoProfile -NonInteractive -File</code>.
+          </p>
+        </article>
+        <article class="card">
+          <h3>SHA-256 Pinning Before Every Run</h3>
+          <p>
+            Every approved script has its SHA-256 digest pinned. If a file changes on disk—even by 1 byte—execution is
+            blocked immediately and the Stream Deck key flashes an alert until you review and re-trust it.
+          </p>
+        </article>
+        <article class="card">
+          <h3>HMAC-Sealed Allowlist Registry</h3>
+          <p>
+            Stream Deck action JSON only stores an opaque <code>scriptId</code>. The authoritative allowlist under
+            <code>%LOCALAPPDATA%\ScriptDeck</code> is sealed with HMAC-SHA256 using a per-user Windows NTFS-ACL key.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Authenticated Loopback IPC</h3>
+          <p>
+            Binds strictly to <code>127.0.0.1</code>, rejects any browser <code>Origin</code> header (<code>403</code>)
+            to prevent Cross-Site WebSocket Hijacking, and enforces timing-safe 256-bit Bearer authentication.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Untrusted Path &amp; Env Guardrails</h3>
+          <p>
+            Blocks relative paths, UNC network shares, NTFS Alternate Data Streams, and files inside <code>Temp</code> or
+            <code>Downloads</code>, while stripping parent process secrets and blocking <code>PATH</code>/<code>NODE_OPTIONS</code> overrides.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Confirm Gates &amp; Audit Trail</h3>
+          <p>
+            Sensitive scripts require a hardware double-press confirmation window (or GUI dialog), single-instance locking,
+            timeouts with process-tree cleanup, and append-only JSONL security logging.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="setup" class="section">
+      <h2 class="section-title">Quick Setup for Friends (Windows 10/11)</h2>
+      <p class="section-desc">
+        Prerequisites: <strong>Elgato Stream Deck 7.1+</strong>, <strong>Node.js 24+</strong>, and <strong>Python 3.12+</strong>.
+      </p>
+      <div class="grid-3">
+        <div class="card step-card">
+          <span class="step-num">1</span>
+          <h3>Clone or Download</h3>
+          <p>Clone the repository or grab the release zip from GitHub Releases.</p>
+          <pre class="code-block">git clone https://github.com/fettersbk/streamdeck-script-runner.git
+cd streamdeck-script-runner</pre>
+        </div>
+        <div class="card step-card">
+          <span class="step-num">2</span>
+          <h3>Run One-Step Installer</h3>
+          <p>Installs GUI packages, builds &amp; validates the SDK plugin, and links it into Stream Deck.</p>
+          <pre class="code-block">.\scripts\setup-friend.ps1</pre>
+        </div>
+        <div class="card step-card">
+          <span class="step-num">3</span>
+          <h3>Assign &amp; Press Keys</h3>
+          <p>Drag <strong>Run Safe Script</strong> onto Stream Deck keys, launch the GUI, approve scripts, and press!</p>
+          <pre class="code-block">.\scripts\launch-gui.ps1</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="modular" class="section">
+      <h2 class="section-title">Modular GUI Architecture</h2>
+      <p class="section-desc">
+        Want to add new button categories or custom inspector panels? Drop a new file into <code>gui/scriptdeck_gui/modules/</code> implementing <code>FeatureModule</code>:
+      </p>
+      <pre class="code-block">from scriptdeck_gui.core.module_api import ActionDefinition, FeatureModule
+
+class MyFeatureModule(FeatureModule):
+    module_id = "my_feature"
+    category_name = "My Custom Actions"
+
+    def get_actions(self):
+        return [ActionDefinition(module_id=self.module_id, action_type="my.action", name="Run Thing", description="...")]
+
+def register_module(registry):
+    registry.register(MyFeatureModule())</pre>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Stream Deck Safe Script Runner • MIT License •
+      <a href="https://github.com/fettersbk/streamdeck-script-runner" target="_blank" rel="noopener">github.com/fettersbk/streamdeck-script-runner</a>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

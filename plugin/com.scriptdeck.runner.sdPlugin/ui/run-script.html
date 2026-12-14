@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta
+		http-equiv="Content-Security-Policy"
+		content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src ws://127.0.0.1:* ws://localhost:*;"
+	/>
+	<title>ScriptDeck Runner Settings</title>
+	<style>
+		:root {
+			color-scheme: dark;
+			font-family: "Segoe UI", system-ui, sans-serif;
+		}
+		body {
+			margin: 0;
+			padding: 12px 14px;
+			background: #2d2d2d;
+			color: #d8d8dc;
+			font-size: 12px;
+		}
+		.row {
+			display: flex;
+			flex-direction: column;
+			gap: 5px;
+			margin-bottom: 12px;
+		}
+		label {
+			color: #9f9fa8;
+			font-weight: 600;
+			font-size: 11px;
+		}
+		select, input {
+			background: #1e1e22;
+			color: #f0f0f5;
+			border: 1px solid #3f3f46;
+			border-radius: 5px;
+			padding: 6px 8px;
+			font-size: 12px;
+			outline: none;
+		}
+		select:focus, input:focus {
+			border-color: #2e8bff;
+		}
+		.notice {
+			background: #1b2432;
+			border: 1px solid #2b4568;
+			border-radius: 6px;
+			padding: 9px 10px;
+			color: #b7d3f8;
+			line-height: 1.4;
+		}
+		.status {
+			color: #8c8c96;
+			font-size: 11px;
+			margin-top: 6px;
+		}
+	</style>
+</head>
+<body>
+	<div class="row">
+		<label for="scriptSelect">Approved Script Binding</label>
+		<select id="scriptSelect">
+			<option value="">-- Sync from ScriptDeck Studio Slot --</option>
+		</select>
+	</div>
+
+	<div class="row">
+		<label for="customTitle">Key Title Override (Optional)</label>
+		<input id="customTitle" type="text" maxlength="40" placeholder="Leave blank to use script title" />
+	</div>
+
+	<div class="notice">
+		Scripts are strictly verified against the HMAC-sealed ScriptDeck allowlist and pinned SHA-256 hashes before running.
+		Configure, approve, and test scripts inside <strong>ScriptDeck Studio</strong>.
+	</div>
+
+	<div class="status" id="statusLine">Waiting for Stream Deck socket...</div>
+
+	<script>
+		(function () {
+			let websocket = null;
+			let actionUUID = "";
+			let contextUUID = "";
+			let settings = {};
+
+			const scriptSelect = document.getElementById("scriptSelect");
+			const customTitle = document.getElementById("customTitle");
+			const statusLine = document.getElementById("statusLine");
+
+			function setStatus(msg) {
+				statusLine.textContent = msg;
+			}
+
+			function saveSettings() {
+				if (!websocket || websocket.readyState !== WebSocket.OPEN) {
+					return;
+				}
+				settings = {
+					...settings,
+					scriptId: scriptSelect.value,
+					customTitle: customTitle.value
+				};
+				websocket.send(JSON.stringify({
+					event: "setSettings",
+					context: contextUUID,
+					payload: settings
+				}));
+				setStatus("Saved key settings.");
+			}
+
+			function populateScripts(scripts) {
+				const prev = settings.scriptId || "";
+				while (scriptSelect.options.length > 1) {
+					scriptSelect.remove(1);
+				}
+				for (const item of scripts) {
+					const opt = document.createElement("option");
+					opt.value = String(item.id);
+					opt.textContent = `${item.name} [${item.runner}]${item.enabled ? "" : " (disabled)"}`;
+					scriptSelect.appendChild(opt);
+				}
+				scriptSelect.value = prev;
+			}
+
+			scriptSelect.addEventListener("change", saveSettings);
+			customTitle.addEventListener("input", saveSettings);
+
+			window.connectElgatoStreamDeckSocket = function (inPort, inPropertyInspectorUUID, inRegisterEvent, _inInfo, inActionInfo) {
+				let parsedAction = {};
+				try {
+					parsedAction = JSON.parse(inActionInfo || "{}");
+				} catch {
+					parsedAction = {};
+				}
+				actionUUID = parsedAction.action || "";
+				contextUUID = inPropertyInspectorUUID;
+				settings = (parsedAction.payload && parsedAction.payload.settings) ? parsedAction.payload.settings : {};
+				customTitle.value = typeof settings.customTitle === "string" ? settings.customTitle : "";
+
+				websocket = new WebSocket("ws://127.0.0.1:" + encodeURIComponent(String(inPort)));
+				websocket.onopen = function () {
+					websocket.send(JSON.stringify({
+						event: inRegisterEvent,
+						uuid: inPropertyInspectorUUID
+					}));
+					websocket.send(JSON.stringify({
+						action: actionUUID,
+						event: "sendToPlugin",
+						context: contextUUID,
+						payload: { command: "listScripts" }
+					}));
+					setStatus("Connected to Stream Deck.");
+				};
+
+				websocket.onmessage = function (evt) {
+					let msg;
+					try {
+						msg = JSON.parse(evt.data);
+					} catch {
+						return;
+					}
+					if (msg.event === "didReceiveSettings" && msg.payload && msg.payload.settings) {
+						settings = msg.payload.settings;
+						scriptSelect.value = settings.scriptId || "";
+						customTitle.value = settings.customTitle || "";
+					} else if (msg.event === "sendToPropertyInspector" && msg.payload && msg.payload.event === "scriptCatalog") {
+						populateScripts(Array.isArray(msg.payload.scripts) ? msg.payload.scripts : []);
+					}
+				};
+			};
+		})();
+	</script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+PyQt6>=6.7.0
+websockets>=13.0
