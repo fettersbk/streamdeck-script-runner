@@ -27,7 +27,7 @@ A modular Windows desktop GUI mimicking the **Elgato Stream Deck** application p
 
 See [SECURITY.md](SECURITY.md) for the complete threat model and defensive controls.
 
-## Quick Start for Friends (Windows 10/11)
+## Quick Start (Windows 10/11)
 
 **Prerequisites:** [Elgato Stream Deck 7.1+](https://www.elgato.com/downloads), [Node.js 24+](https://nodejs.org/), and [Python 3.12+](https://www.python.org/).
 
